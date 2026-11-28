@@ -5,6 +5,10 @@ title: Stakeholder Update Pipeline
 description: "Multi-stage pipeline that transforms raw product data into executive summaries, board decks, and tailored stakeholder communications"
 tags: [Production, Tested, Communication, Metrics]
 connections:
+  - target: metrics-narration
+    type: uses
+  - target: risk-identification
+    type: uses
   - target: data-summarisation
     type: uses
   - target: narrative-framing
@@ -39,6 +43,8 @@ metadata:
   trigger: manual
 output_step: "executive-summary"
 composite_steps:
+  - "metrics-narration"
+  - "risk-identification"
   - "data-summarisation"
   - "narrative-framing"
   - "audience-adaptation"
@@ -48,10 +54,26 @@ composite_steps:
   - "language-polish"
   - "consistency-check"
 execution:
+  - parallel:
+    - skill: "metrics-narration"
+      prompt: "metrics-dashboard-narrator"
+      step_type: "synthesis"
+      output: { name: "metrics_narrative", type: "text" }
+    - skill: "risk-identification"
+      prompt: "risk-highlight-prompt"
+      step_type: "synthesis"
+      output: { name: "risk_briefing", type: "text" }
   - skill: "data-summarisation"
     step_type: "synthesis"
     prompt: "executive-summary-writer"
     output: { name: "summary", type: "text" }
+    bindings:
+      metrics_narrative:
+        from_step: "Metrics Narration"
+        field: output
+      risk_highlights:
+        from_step: "Risk Identification"
+        field: output
   - skill: "narrative-framing"
     prompt: "board-deck-generator"
     step_type: "synthesis"
@@ -115,7 +137,7 @@ Before running this pipeline, gather:
 #### Stage 1: Data Intake and Metric Narration
 
 **Nodes:** `metrics-dashboard-narrator`, `risk-highlight-prompt`
-**Skill:** `data-summarisation`
+**Skills:** `metrics-narration`, `risk-identification`
 
 Run these two prompts in parallel on the raw input data:
 

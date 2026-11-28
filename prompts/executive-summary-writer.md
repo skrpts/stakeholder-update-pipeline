@@ -23,6 +23,15 @@ inputs:
     example: "Chose React over Vue. Delayed mobile app to Q4."
     required: true
     type: text
+context_params:
+  metrics_narrative:
+    label: "Metrics Narrative"
+    description: "The written narrative of this period's metrics — what moved, against what baseline, and why it matters."
+    required: true
+  risk_highlights:
+    label: "Risk Highlights"
+    description: "The risk briefing for this period — each risk framed with its severity, trend, and whether a stakeholder decision is needed."
+    required: true
 connections:
   - target: data-summarisation
     type: derived_from
@@ -53,10 +62,10 @@ You are a senior product communications specialist. Your task is to distil raw p
 {{input.reporting_period}}
 
 **Metrics narrative:**
-{{steps.previous.output}}
+{{step.context.metrics_narrative}}
 
 **Risk highlights:**
-{{steps.previous.output}}
+{{step.context.risk_highlights}}
 
 **Milestone status:**
 {{input.milestone_status}}
